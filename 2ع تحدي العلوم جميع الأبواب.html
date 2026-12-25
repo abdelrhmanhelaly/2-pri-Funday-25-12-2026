@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="page-title">تحدي الفرق الكبير</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #1e1b4b 100%);
+            --card-bg: #111827;
+            --text-main: #f9fafb;
+            --text-muted: #a5b4fc;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --option-bg: #1f2937;
+            --option-border: #374151;
+            --status-bg: #182234;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            --header-gradient: linear-gradient(90deg, #818cf8, #38bdf8);
+        }
+        body.theme-vibrant {
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #f5f3ff 50%, #ecfdf5 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-main: #1e1b4b;
+            --text-muted: #4338ca;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --option-bg: #f8faff;
+            --option-border: #c7d2fe;
+            --status-bg: #eef2ff;
+            --shadow: 0 10px 25px rgba(79, 70, 229, 0.15);
+            --header-gradient: linear-gradient(90deg, #4f46e5, #06b6d4);
+        }
+        body.theme-light {
+            --bg-gradient: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --option-bg: #ffffff;
+            --option-border: #e2e8f0;
+            --status-bg: #f1f5f9;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --header-gradient: linear-gradient(90deg, #2563eb, #3b82f6);
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-gradient); color: var(--text-main); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
+        .ltr-inline { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 700; padding: 0 2px; }
+        .container { width: 100%; max-width: 680px; background: var(--card-bg); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); position: relative; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+        .designer-mini { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; background: var(--status-bg); padding: 3px 9px; border-radius: 20px; border: 1px solid var(--option-border); }
+        .theme-switcher { display: flex; gap: 3px; background: var(--status-bg); padding: 3px; border-radius: 20px; border: 1px solid var(--option-border); }
+        .theme-btn { border: none; background: none; font-size: 0.7rem; padding: 2px 7px; border-radius: 15px; cursor: pointer; color: var(--text-muted); font-weight: 700; }
+        .theme-btn.active { background: var(--primary); color: #ffffff; }
+        header { text-align: center; border-bottom: 1px dashed var(--option-border); padding-bottom: 6px; margin-bottom: 8px; }
+        header h1 { background: var(--header-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.22rem; font-weight: 800; }
+        .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin-bottom: 10px; }
+        .subject-btn { background: var(--card-bg); border: 2px solid var(--option-border); color: var(--text-main); padding: 8px 4px; border-radius: 11px; font-size: 0.82rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .subject-btn span.sub-icon { font-size: 1.15rem; }
+        .subject-btn.active { border-color: var(--primary); background: rgba(99, 102, 241, 0.18); color: #38bdf8; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.25); }
+        body.theme-vibrant .subject-btn.active, body.theme-light .subject-btn.active { color: var(--primary); }
+        .form-group { background: var(--status-bg); padding: 12px; border-radius: 14px; border: 1px solid var(--option-border); text-align: center; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.88rem; color: var(--text-main); }
+        .text-input { width: 100%; max-width: 420px; padding: 9px 12px; border-radius: 10px; border: 2px solid var(--primary); background: var(--card-bg); color: var(--text-main); font-size: 0.92rem; text-align: center; font-weight: bold; outline: none; margin-bottom: 10px; }
+        .rules-card { background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary); border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; text-align: right; line-height: 1.45; font-size: 0.8rem; }
+        .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 22px; border-radius: 12px; font-size: 0.96rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35); width: 100%; max-width: 310px; }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; background: var(--status-bg); padding: 6px 10px; border-radius: 10px; margin-bottom: 6px; font-weight: 800; font-size: 0.8rem; border: 1px solid var(--option-border); }
+        .badge-team { color: #38bdf8; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .badge-score { color: #10b981; }
+        .badge-timer { color: #f59e0b; font-family: monospace; font-size: 0.9rem; }
+        .badge-timer.danger { color: #ef4444; animation: pulse 0.8s infinite; }
+        .badge-timer.frozen { color: #38bdf8; }
+        .badge-qnum { color: #a5b4fc; }
+        .powerups-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 7px; }
+        .power-btn { background: var(--option-bg); border: 1px solid var(--primary); color: var(--text-main); padding: 5px 3px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center; white-space: nowrap; }
+        .power-btn:disabled { opacity: 0.38; cursor: not-allowed; border-color: var(--option-border); }
+        .power-btn.active-double { background: #b45309; color: #fff; border-color: #fbbf24; }
+        .progress-bar { width: 100%; height: 4px; background: var(--option-border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+        .question-box { font-size: 0.92rem; line-height: 1.55; margin-bottom: 8px; color: var(--text-main); background: var(--status-bg); padding: 9px 12px; border-radius: 10px; border-right: 4px solid var(--primary); font-weight: 700; }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+        .option-btn { background: var(--option-bg); border: 1.5px solid var(--option-border); color: var(--text-main); border-radius: 9px; padding: 8px 10px; font-size: 0.86rem; cursor: pointer; text-align: right; font-weight: 600; display: flex; align-items: center; gap: 8px; line-height: 1.35; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--status-bg); }
+        .option-btn.hidden-opt { visibility: hidden; pointer-events: none; }
+        .option-letter { background: var(--status-bg); border: 1px solid var(--option-border); color: var(--primary); width: 22px; height: 22px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.78rem; flex-shrink: 0; }
+        .option-btn.correct { background: #064e3b !important; border-color: #10b981 !important; color: #ecfdf5 !important; }
+        .option-btn.wrong { background: #7f1d1d !important; border-color: #ef4444 !important; color: #fef2f2 !important; animation: shake 0.3s; }
+        .bottom-controls { display: flex; flex-direction: column; gap: 5px; }
+        .feedback-banner { display: none; padding: 6px 8px; border-radius: 8px; font-weight: bold; text-align: center; font-size: 0.8rem; }
+        .btn-next { background: #059669; color: #ffffff; border: none; padding: 9px; border-radius: 9px; width: 100%; font-size: 0.92rem; font-weight: bold; cursor: pointer; display: none; }
+        .designer-footer { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--option-border); text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: bold; }
+        .intro-overlay { display: none; position: fixed; inset: 0; background: rgba(7, 11, 22, 0.95); z-index: 3000; align-items: center; justify-content: center; padding: 18px; }
+        .intro-card { width: 100%; max-width: 440px; background: linear-gradient(145deg, #111827, #1e1b4b); border: 2px solid #38bdf8; border-radius: 22px; padding: 26px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); }
+        .intro-subject { font-size: 0.92rem; color: #fbbf24; font-weight: 800; margin-bottom: 10px; }
+        .intro-loading { font-size: 1.65rem; font-weight: 900; color: #38bdf8; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 16px; }
+        .dots span { display: inline-block; animation: dotBlink 1.2s infinite; }
+        .dots span:nth-child(2) { animation-delay: 0.25s; }
+        .dots span:nth-child(3) { animation-delay: 0.5s; }
+        .intro-advice { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 14px; padding: 12px 14px; color: #ecfdf5; font-size: 0.95rem; line-height: 1.65; font-weight: 700; }
+        .intro-countdown { margin-top: 12px; font-size: 0.78rem; color: #a5b4fc; font-weight: 700; }
+        .wheel-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 2500; align-items: center; justify-content: center; padding: 14px; }
+        .wheel-modal-card { width: 100%; max-width: 400px; background: linear-gradient(145deg, #0f172a, #1e1b4b); border: 2.5px solid #fbbf24; border-radius: 20px; padding: 16px; text-align: center; color: #fff; }
+        .quiz-wheel-wrap { position: relative; width: 255px; height: 255px; margin: 10px auto 12px; display: flex; align-items: center; justify-content: center; }
+        .quiz-wheel-pointer { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #ef4444; z-index: 10; }
+        canvas#quizWheelCanvas { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #f59e0b; }
+        .quiz-wheel-center { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: 2px solid #fff; font-weight: 900; font-size: 0.85rem; cursor: pointer; z-index: 5; }
+        .wheel-result-banner { min-height: 36px; font-size: 1.05rem; font-weight: 900; color: #34d399; margin-bottom: 10px; }
+        .end-screen { display: none; text-align: center; }
+        .luxury-cert { background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%); border: 3px solid #f59e0b; border-radius: 18px; padding: 14px 12px; margin-bottom: 10px; color: #f8fafc; position: relative; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+        .cert-inner-border { border: 1px dashed rgba(245, 158, 11, 0.5); border-radius: 12px; padding: 10px; }
+        .cert-game-title { color: #fbbf24; font-size: 1.05rem; font-weight: 900; margin-bottom: 3px; }
+        .cert-sub { font-size: 0.74rem; color: #94a3b8; margin-bottom: 7px; }
+        .cert-team-box { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 7px 9px; margin-bottom: 7px; }
+        .cert-team-name { font-size: 1.25rem; font-weight: 900; color: #38bdf8; }
+        .final-score { font-size: 1.65rem; font-weight: 900; color: #34d399; margin: 3px 0; }
+        .cert-stats { font-size: 0.78rem; color: #cbd5e1; margin-bottom: 7px; }
+        .cert-supervision { border-top: 1px solid rgba(245, 158, 11, 0.35); padding-top: 6px; margin-top: 4px; }
+        .cert-supervision-label { font-size: 0.68rem; color: #fbbf24; font-weight: bold; }
+        .cert-supervision-name { font-size: 0.88rem; font-weight: 800; color: #ffffff; margin-top: 1px; }
+        .end-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        .btn-share { padding: 9px 6px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; font-size: 0.76rem; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .btn-whatsapp-img { background: linear-gradient(135deg, #25d366, #128c7e); }
+        .btn-download-img { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .btn-restart-home { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .share-hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+        .mistakes-review-box { margin-top: 12px; text-align: right; background: var(--status-bg); border: 1.5px solid var(--option-border); border-radius: 14px; padding: 10px 12px; }
+        .mistakes-header { font-size: 0.92rem; font-weight: 800; color: #f87171; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; border-bottom: 1px dashed var(--option-border); padding-bottom: 6px; }
+        .mistakes-header.all-correct { color: #10b981; border-bottom: none; margin-bottom: 0; padding-bottom: 0; justify-content: center; }
+        .mistakes-list { max-height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-left: 3px; }
+        .mistake-card { background: var(--card-bg); border: 1px solid var(--option-border); border-right: 4px solid #ef4444; border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.45; }
+        .mistake-q { font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .mistake-user { color: #f87171; background: rgba(239, 68, 68, 0.12); padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; font-weight: 600; }
+        .mistake-correct { color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; font-weight: 700; }
+        .mistake-steps { color: var(--text-muted); font-size: 0.76rem; background: rgba(99, 102, 241, 0.08); padding: 5px 8px; border-radius: 6px; border-right: 2px solid var(--primary); }
+        .hidden { display: none !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        @keyframes dotBlink { 0%, 20% { opacity: 0.15; } 50% { opacity: 1; } 100% { opacity: 0.15; } }
+    </style>
+</head>
+<body class="theme-dark">
+    <div class="container">
+        <div>
+            <div class="top-bar">
+                <span class="designer-mini" id="top-designer-label"></span>
+                <div class="theme-switcher">
+                    <button class="theme-btn" id="btn-theme-vibrant" onclick="setTheme('vibrant')">ملون</button>
+                    <button class="theme-btn" id="btn-theme-light" onclick="setTheme('light')">أبيض</button>
+                    <button class="theme-btn active" id="btn-theme-dark" onclick="setTheme('dark')">داكن</button>
+                </div>
+            </div>
+            <div id="start-screen">
+                <header><h1 id="main-game-title"></h1></header>
+                <div class="form-group">
+                    <label>📚 اختر الباب:</label>
+                    <div class="subject-grid" id="subject-grid"></div>
+                    <label for="team-name-input">🛡️ اسم الفريق أو اسم الطالب:</label>
+                    <input type="text" id="team-name-input" class="text-input" placeholder="مثال: أبطال التفوق / أحمد محمد">
+                    <div class="rules-card" id="rules-card"></div>
+                    <button class="btn-primary" onclick="startQuiz()">🚀 ابدأ التحدي الآن</button>
+                </div>
+            </div>
+            <div id="quiz-screen" class="hidden">
+                <div class="status-bar">
+                    <span class="badge-team">🛡️ <span id="display-team-name">الفريق</span></span>
+                    <span class="badge-qnum">📌 <span id="q-counter">1/15</span></span>
+                    <span class="badge-timer" id="timer-display">⏱️ 15:00</span>
+                    <span class="badge-score">🏆 <span id="score-val">0</span></span>
+                </div>
+                <div class="powerups-bar" id="powerups-bar">
+                    <button class="power-btn" id="btn-5050" onclick="use5050()">✂️ حذف إجابتين</button>
+                    <button class="power-btn" id="btn-freeze" onclick="useFreeze()">❄️ تجميد دقيقة</button>
+                    <button class="power-btn" id="btn-double" onclick="useDouble()">⚡ ضربة معلم</button>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                <div class="question-box" id="question-text">جارٍ التحميل...</div>
+                <div class="options-grid" id="options-container"></div>
+                <div class="bottom-controls">
+                    <div class="feedback-banner" id="feedback-banner"></div>
+                    <button class="btn-next" id="btn-next" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+                </div>
+            </div>
+            <div id="end-screen" class="end-screen">
+                <div class="luxury-cert" id="export-card">
+                    <div class="cert-inner-border">
+                        <div class="cert-game-title" id="cert-game-title"></div>
+                        <div class="cert-sub" id="cert-sub-title"></div>
+                        <div class="cert-team-box">
+                            <div class="cert-team-name" id="cert-team-name"></div>
+                        </div>
+                        <div><span class="final-score" id="final-score-val">0 نقطة</span></div>
+                        <div class="cert-stats" id="stats-summary"></div>
+                        <div class="cert-supervision">
+                            <div class="cert-supervision-label">تحت إشراف وتصميم</div>
+                            <div class="cert-supervision-name" id="cert-designer-info"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="end-actions">
+                    <button class="btn-share btn-whatsapp-img" id="btn-share-img" onclick="handleSmartShare()">📤 مشاركة</button>
+                    <button class="btn-share btn-download-img" onclick="downloadResultImage()">📥 حفظ الصورة</button>
+                    <button class="btn-share btn-restart-home" onclick="backToHome()">🔄 باب آخر</button>
+                </div>
+                <div class="share-hint" id="share-hint"></div>
+                <div class="mistakes-review-box" id="mistakes-review-box"></div>
+            </div>
+        </div>
+        <div class="designer-footer" id="footer-designer-info"></div>
+    </div>
+    <div class="intro-overlay" id="intro-overlay">
+        <div class="intro-card">
+            <div class="intro-subject" id="intro-subject-name">الباب</div>
+            <div class="intro-loading"><span>جاري البدأ</span><span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+            <div class="intro-advice" id="intro-advice-text"></div>
+            <div class="intro-countdown" id="intro-countdown">تبدأ الأسئلة خلال 4 ثوانٍ...</div>
+        </div>
+    </div>
+    <div class="wheel-overlay" id="wheel-overlay">
+        <div class="wheel-modal-card">
+            <div style="font-size:1rem;font-weight:900;color:#fbbf24;">🎡 عجلة الحظ! (5 إجابات صحيحة)</div>
+            <div class="quiz-wheel-wrap">
+                <div class="quiz-wheel-pointer"></div>
+                <canvas id="quizWheelCanvas" width="320" height="320"></canvas>
+                <button class="quiz-wheel-center" id="quizWheelCenterBtn" onclick="spinQuizWheel()">لفّ 🎯</button>
+            </div>
+            <div class="wheel-result-banner" id="wheel-result-banner">اضغط على العجلة لتجربة حظك</div>
+            <button class="btn-primary" id="btn-close-wheel" style="display:none;max-width:100%;" onclick="closeQuizWheel()">متابعة التحدي ⬅️</button>
+        </div>
+    </div>
+
+    <script>
+        const GAME_CONFIG = {
+            designer: {
+                name: "أ/ عبد الرحمن عبد الله",
+                phone: "01021779644",
+                gameTitle: "يوم تحدي العلوم"
+            },
+            academicYear: "الصف الثاني الإعدادي",
+            wheel: {
+                enabled: true,
+                mode: "correct",
+                everyN: 5,
+                items: [
+                    { label: "لب 3", color: "#059669", isLuck: false },
+                    { label: "لبان 1", color: "#d97706", isLuck: false },
+                    { label: "سوداني 2", color: "#0284c7", isLuck: false },
+                    { label: "حظ سعيد المرة القادمة", color: "#4f46e5", isLuck: true }
+                ]
+            },
+            intro: {
+                durationSeconds: 4,
+                advices: [
+                    "«وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ» — اجتهد واطلب العون من الله قبل كل سؤال.",
+                    "أخلص نيتك في طلب العلم، فالعلم عبادة يُرفع بها صاحبها درجات.",
+                    "الأمانة في الإجابة والتعاون الجميل بين أفراد الفريق بركة وتوفيق.",
+                    "إذا أخطأت في سؤال فقل: قدر الله وما شاء فعل، وتعلّم منه ولا تتوقف.",
+                    "تواضع عند الفوز، وادعُ لزملائك بالتوفيق؛ فالدعاء بظهر الغيب مستجاب."
+                ]
+            },
+            categories: {
+                chapter1: {
+                    label: "الباب الاول",
+                    icon: "1️⃣",
+                    timeSeconds: 900,
+                    questions: [
+                        { q: "تُصنَّف المواد في الحالتين السائلة والغازية ضمن مجموعة واحدة تُسمى «الموائع» لأنها:", options: ["قابلة للانسياب وتأخذ شكل الإناء الحاوي لها", "لها حجم ثابت وشكل ثابت", "قابلة للانضغاط بنفس الدرجة", "قوى التجاذب بين جسيماتها قوية جدًا"], ans: 0, explanation: "الموائع تنساب وتأخذ شكل الإناء الذي توضع فيه." },
+                        { q: "عند الضغط على مكبس محقن فوهته مغلقة وبه كمية من الهواء يقل حجمه؛ لأن:", options: ["حجم جسيمات الهواء نفسها يقل", "قوى التجاذب بين جسيماته تتحول إلى قوية جدًا", "المسافات البينية بين جسيمات الغاز كبيرة جدًا", "يحدث له انسياب داخل المحقن"], ans: 2, explanation: "كبر المسافات البينية بين جسيمات الغاز يسمح بانضغاطها." },
+                        { q: "توجد حالة البلازما (الحالة الرابعة للمادة) في الفضاء الخارجي مثل:", options: ["الجليد والماء السائل", "الصخور والمعادن", "الهواء الجوي البارد", "الشمس والنجوم"], ans: 3, explanation: "تتكون الشمس والنجوم من غازات متأينة في حالة البلازما." },
+                        { q: "تُستخدم حالة البلازما في أنظمة تكييف الهواء لتنقية الهواء عن طريق:", options: ["تجميد بخار الماء داخل الغرفة", "تفكيك الملوثات وإضعاف الجراثيم والفيروسات", "زيادة لزوجة الهواء المار", "منع انتشار الروائح نهائيًا"], ans: 1, explanation: "تساعد البلازما على تفكيك الملوثات والحد من الميكروبات." },
+                        { q: "عند الضغط الجوي المعتاد، تبلغ درجة انصهار الثلج ودرجة غليان الماء النقي على الترتيب:", options: ["100°C و 0°C", "-40°C و 80°C", "0°C و 100°C", "20°C و 100°C"], ans: 2, explanation: "ينصهر الثلج عند 0°C ويغلي الماء النقي عند 100°C." },
+                        { q: "العملية الفيزيائية التي تُعدّ عكس عملية التساقط (التسامي العكسي) هي:", options: ["التجمد", "التكاثف", "الغليان", "التسامي"], ans: 3, explanation: "التسامي تحول مباشر من الصلب للغاز وعكسه التسامي العكسي." },
+                        { q: "من العوامل المؤثرة على درجتي الانصهار والغليان للمواد:", options: ["لون المادة وكثافتها", "الضغط الجوي ودرجة نقاء المادة", "مساحة سطح الإناء ونسبة الرطوبة", "سرعة التيارات الهوائية فقط"], ans: 1, explanation: "تتأثر درجتا الانصهار والغليان بالضغط الجوي ونقاء المادة." },
+                        { q: "يمكن زيادة سرعة تجفيف الملابس المبللة عن طريق:", options: ["زيادة نسبة الرطوبة وتقليل الحرارة", "تقليل مساحة السطح المعرض للهواء", "زيادة درجة الحرارة أو سرعة التيارات الهوائية", "حفظها في مكان مغلق بارد"], ans: 2, explanation: "ارتفاع الحرارة والتهوية يسرّعان معدل التبخر." },
+                        { q: "يُصنَّف الترمومتر الطبي وعبوة مشروب غازي موضوعة في ثلج على أنهما نظام:", options: ["مفتوح", "معزول", "مغلق", "غير متزن"], ans: 2, explanation: "النظام المغلق يتبادل الطاقة فقط دون تبادل المادة." },
+                        { q: "عند تسخين كتلتين متساويتين من الماء والزيت بنفس المصدر الحراري ولنفس الزمن، يكون ارتفاع درجة حرارة الزيت أكبر؛ لأن:", options: ["الحرارة النوعية للزيت أكبر من الحرارة النوعية للماء", "كتلة الزيت أقل من كتلة الماء", "الزيت لا يمتص الطاقة الحرارية", "الحرارة النوعية للزيت أقل من الحرارة النوعية للماء"], ans: 3, explanation: "انخفاض الحرارة النوعية للزيت يجعله يسخن أسرع." },
+                        { q: "يُستخدم الزئبق في صناعة الترمومترات بسبب:", options: ["انخفاض حرارته النوعية فترتفع حرارته سريعًا", "ارتفاع حرارته النوعية جدًا", "كونه مادة صلبة جيدة التوصيل", "ثبات حجمه عند التسخين تمامًا"], ans: 0, explanation: "حرارته النوعية المنخفضة تجعله يستجيب سريعًا لتغير الحرارة." },
+                        { q: "عند إلقاء كتل معدنية متماثلة (80°C) في كؤوس ماء مختلفة، يكون مقدار الارتفاع في درجة الحرارة أكبر في الكأس الذي يحتوي على:", options: ["100 mL ماء عند 80°C", "50 mL ماء عند 80°C", "100 mL ماء عند 20°C", "50 mL ماء عند 20°C"], ans: 3, explanation: "أقل كتلة ماء وأقل حرارة ابتدائية تزداد حرارتها بمقدار أكبر." },
+                        { q: "عند تلامس كرتين متماثلتين من الحديد درجتا حرارتيهما 30°C و 70°C، تصبح درجة حرارتهما عند الاتزان الحراري:", options: ["30°C", "70°C", "50°C", "100°C"], ans: 2, explanation: "المتوسط الحسابي لكتلتين متماثلتين من نفس المادة هو 50°C." },
+                        { q: "تُوضع المدفأة على أرضية الغرفة لضمان توزيع الحرارة في جميع أرجائها عن طريق:", options: ["التوصيل في الهواء الساكن", "الإشعاع في الفراغ فقط", "انخفاض كثافة الهواء البارد", "تيارات الحمل (صعود الهواء الدافئ وهبوط البارد)"], ans: 3, explanation: "تتكون تيارات الحمل بصعود الهواء الساخن وهبوط البارد." },
+                        { q: "تصل حرارة الشمس إلينا عبر الفراغ عن طريق الإشعاع، وتستطيع الثعابين اصطياد فرائسها ليلًا بفضل استقبال:", options: ["الموجات الصوتية المنعكسة", "الأشعة تحت الحمراء الصادرة من أجسام الفرائس", "تيارات الحمل الصاعدة", "التوصيل الحراري عبر الهواء"], ans: 1, explanation: "الأشعة تحت الحمراء موجات حرارية تصدر عن الأجسام." }
+                    ]
+                },
+                chapter2: {
+                    label: "الباب التاني",
+                    icon: "2️⃣",
+                    timeSeconds: 900,
+                    questions: [
+                        { q: "الصيغة الكيميائية الصحيحة لمركب نترات الصوديوم هي:", options: ["HI", "FeSO4", "NaNO3", "NH3"], ans: 2, explanation: "نترات الصوديوم رمزها الكيميائي NaNO3." },
+                        { q: "يُعد احتراق الخشب تغيرًا كيميائيًا بينما يُعد انصهار الجليد تغيرًا فيزيائيًا لأن:", options: ["الاحتراق ينتج مواد جديدة، بينما الانصهار يغير الحالة فقط", "الانصهار يكسر الروابط، بينما الاحتراق يبقي التركيب ثابتًا", "الاحتراق عملية انعكاسية، بينما الانصهار غير انعكاسي", "الانصهار يغير الكتلة، بينما الاحتراق يغير الشكل فقط"], ans: 0, explanation: "التفاعل الكيميائي ينتج مواد جديدة تختلف في خواصها." },
+                        { q: "تتمثل خطوات حدوث التفاعل الكيميائي على الترتيب في:", options: ["تكوين روابط جديدة ثم كسر القديمة", "كسر روابط المتفاعلات ثم تكوين روابط النواتج", "تبخر المتفاعلات ثم تجمد النواتج", "دمج الذرات دون كسر أي روابط"], ans: 1, explanation: "تُكسر الروابط في المتفاعلات أولًا ثم تتكون في النواتج." },
+                        { q: "من احتياطات الأمان المعملي الواجب اتباعها عند حرق شريط من الماغنسيوم:", options: ["إمساكه باليد مباشرة وتقريب العين للهو", "لمس المسحوق الأبيض فورًا لاختبار حرارته", "تبريد الشريط بالماء البارد أثناء الاشتعال", "إمساكه بماسك حراري وارتداء قناع واقٍ"], ans: 3, explanation: "يجب الحماية من الوهج الشديد والحرارة العالية." },
+                        { q: "من أمثلة التفاعلات الكيميائية التي تحدث في الحياة اليومية:", options: ["صدأ الحديد وقلي البيض", "ذوبان الملح في الماء", "انصهار الشمع وتبخر الماء", "تسامي اليود في الهواء"], ans: 0, explanation: "الصدأ وقلي البيض تغيرات كيميائية." },
+                        { q: "عند وزن المعادلة الكيميائية الرمزية يتم تغيير المعاملات دون الأعداد التحتية لأن:", options: ["الأعداد التحتية تحدد شروط التفاعل فقط", "تغيير الأعداد التحتية يغير صيغة المركب", "المعاملات لا تؤثر في أعداد الذرات", "الأعداد التحتية تساوي كتلة الجزيء دائمًا"], ans: 1, explanation: "تغيير العدد التحتي يغير هوية المركب الكيميائي." },
+                        { q: "مركبات عضوية يدخل في تركيبها الكربون والهيدروجين والأكسجين وتُعد مصدرًا للطاقة:", options: ["البروتينات", "الأحماض الأمينية", "الكربوهيدرات", "الإنزيمات"], ans: 2, explanation: "الكربوهيدرات هي المصدر السريع للطاقة." },
+                        { q: "نوع من السكريات يتكون من وحدتين من السكريات الأحادية منزوع منها جزيء ماء:", options: ["السكريات العديدة", "السكريات الأحادية", "السكريات المحدودة", "السكريات الثنائية"], ans: 3, explanation: "السكريات الثنائية تتكون من وحدتين أحاديتين." },
+                        { q: "أبسط صورة للكربوهيدرات ومن أمثلتها الجلوكوز والفركتوز هي:", options: ["السكريات الأحادية", "السكريات الثنائية", "السكريات العديدة", "السليلوز"], ans: 0, explanation: "الجلوكوز والفركتوز من السكريات الأحادية." },
+                        { q: "مواد عضوية لها نفس تركيب الكربوهيدرات وتمد الجسم بكمية أكبر من الطاقة:", options: ["البروتينات", "الدهون", "الفيتامينات", "السكريات المحدودة"], ans: 1, explanation: "الدهون مصدر مركز وطويل الأمد للطاقة." },
+                        { q: "يختلف تركيب البروتينات عن الكربوهيدرات في وجود عنصر:", options: ["الكربون", "الهيدروجين", "النيتروجين", "الأكسجين"], ans: 2, explanation: "تدخل ذرات النيتروجين في تركيب البروتينات." },
+                        { q: "نقص إفراز هرمون الإنسولين الذي يفرزه البنكرياس يؤدي إلى:", options: ["انخفاض الكوليسترول في الشرايين", "تراكم الجلوكوز والإصابة بالسكري", "زيادة تخزين السليلوز في العضلات", "تحول البروتين إلى دهون فورًا"], ans: 1, explanation: "الإنسولين ينظم مستوى الجلوكوز في الدم." },
+                        { q: "عند إضافة قطرات من محلول اليود البني المصفر إلى الجزء الداخلي من ثمرة بطاطس:", options: ["يظهر لون أحمر على سطح المخلوط", "يختفي لون اليود دون أي راسب", "يتحول إلى الأزرق القاتم لوجود النشا", "يتحول إلى البنفسجي بعد الرج"], ans: 2, explanation: "محلول اليود يتحول للأزرق القاتم مع النشا." },
+                        { q: "عند إضافة قطرات من محلول بيوريت إلى بروتين حيواني (مثل زلال البيض) يتحول لونه من الأزرق إلى:", options: ["الأخضر", "البرتقالي", "البني المصفر", "البنفسجي"], ans: 3, explanation: "كاشف بيوريت يعطي لونًا بنفسجيًا مع البروتينات." },
+                        { q: "عند تناول كميات زائدة من الكربوهيدرات عن حاجة الجسم يتم تخزين الزائد منها في صورة:", options: ["جليكوجين في الكبد والعضلات أو دهون", "أحماض أمينية حرة في الكلى", "سليلوز في جدر الخلايا الحيوانية", "إنسولين مخزن داخل البنكرياس"], ans: 0, explanation: "يُخزن الفائض كجليكوجين أو دهون." }
+                    ]
+                },
+                chapter3: {
+                    label: "الباب التالت",
+                    icon: "3️⃣",
+                    timeSeconds: 900,
+                    questions: [
+                        { q: "تُعد البلاستيدات الملونة موجودة عادةً في:", options: ["بتلات الأزهار وبعض الثمار", "درنات البطاطس والبطاطا", "جذور النباتات المائية", "السيقان الخشبية القديمة"], ans: 0, explanation: "تمنح البلاستيدات الملونة الأزهار والثمار ألوانها." },
+                        { q: "العامل الأساسي لنمو شجرة الصفصاف الذي أوضحته تجربة فان هيلمونت هو:", options: ["كتلة التربة الجافة", "غاز النيتروجين", "الماء", "أملاح الفوسفات"], ans: 2, explanation: "أظهرت التجربة دور الماء الأساسي في نمو النبات." },
+                        { q: "الغاز الذي ينتج كناتج ثانوي من عملية البناء الضوئي هو:", options: ["الهيدروجين", "ثاني أكسيد الكربون", "الميثان", "الأكسجين"], ans: 3, explanation: "ينطلق الأكسجين كناتج ثانوي في البناء الضوئي." },
+                        { q: "التفاعلات الكيميائية التي لا تعتمد على الضوء وتحدث في الستروما تُسمى:", options: ["التفاعلات الضوئية", "التفاعلات اللاضوئية", "تفاعلات الأكسدة", "تفاعلات الهدم"], ans: 1, explanation: "تحدث التفاعلات اللاضوئية في الستروما." },
+                        { q: "الأوعية التي تنقل الماء والأملاح من الجذور إلى باقي أجزاء النبات هي:", options: ["أنابيب اللحاء", "الثغور الورقية", "أوعية الخشب", "أغشية الجرانا"], ans: 2, explanation: "أوعية الخشب تنقل الماء والأملاح لأعلى." },
+                        { q: "عند إزالة الجرانا من البلاستيدة الخضراء يحدث مباشرةً:", options: ["زيادة تخزين النشا", "توقف التفاعلات الضوئية", "تسارع التنفس الخلوي", "اتساع الثغور نهارًا"], ans: 1, explanation: "الجرانا هي موقع التفاعلات الضوئية." },
+                        { q: "التكنولوجيا التي تحاكي ظروف الزراعة في مبانٍ متعددة الطوابق هي:", options: ["الري بالغمر", "الزراعة العضوية", "الزراعة العمودية", "التسميد الحيوي"], ans: 2, explanation: "الزراعة العمودية توفر مساحة وتتحكم بالظروف." },
+                        { q: "عند زيادة درجة الحرارة عن 20°C فإن معدل عملية البناء الضوئي:", options: ["يظل ثابتًا تمامًا", "يتضاعف باستمرار", "يزداد بلا حدود", "يتناقص تدريجيًا حتى يتوقف"], ans: 3, explanation: "تتعطل الإنزيمات بارتفاع الحرارة فوق المدى الأمثل." },
+                        { q: "المحلول الذي يزول لونه عند غياب الأكسجين من الوسط المحيط هو:", options: ["أزرق الميثيلين", "ماء الجير الرائق", "محلول اليود", "محلول بيوريت"], ans: 0, explanation: "يُستخدم أزرق الميثيلين كدليل في تجارب التنفس." },
+                        { q: "الفتحات الطبيعية في أوراق النبات التي يتم من خلالها التبادل الغازي هي:", options: ["الأعراف", "الثغور", "الأقراص", "الحشوات"], ans: 1, explanation: "الثغور مسؤولة عن تبادل الغازات والنتح." },
+                        { q: "الخلايا التي تحتوي عادةً على أكبر عدد من عضيات الميتوكوندريا هي:", options: ["الخلايا الجلدية", "الخلايا الدهنية", "خلايا الكبد والعضلات", "خلايا البشرة السطحية"], ans: 2, explanation: "خلايا العضلات والكبد تحتاج طاقة عالية جدًا." },
+                        { q: "الغشاء الذي تحدث عليه تفاعلات ينتج عنها أكبر قدر من الطاقة في الميتوكوندريا هو:", options: ["الغشاء الخارجي", "الغشاء الداخلي", "الغشاء البلازمي", "الجدار الخلوي"], ans: 1, explanation: "الغشاء الداخلي يحتوي على سلسلة نقل الإلكترون." },
+                        { q: "العمليات التي تُستهلك فيها طاقة لبناء جزيء كبير معقد من جزيئات بسيطة هي:", options: ["عمليات الهدم", "التبادل الغازي", "عمليات البناء", "التفاعلات العكسية"], ans: 2, explanation: "البناء يستهلك طاقة لتكوين جزيئات معقدة." },
+                        { q: "عند إزالة الإنزيمات من حشوة الميتوكوندريا فإن التفاعلات داخلها:", options: ["تزداد سرعتها", "تتأثر وتتعطل", "تتحول إلى بناء", "لا تتغير مطلقًا"], ans: 1, explanation: "الإنزيمات ضرورية لإتمام التفاعلات الحيوية." },
+                        { q: "الجهاز الذي يوفر بيانات دقيقة عن معدل الأيض أثناء الراحة هو:", options: ["محلل معدل الأيض", "الميكروسكوب الضوئي", "المنشور الثلاثي", "مقياس الضغط"], ans: 0, explanation: "محلل معدل الأيض يقيس استهلاك الطاقة." }
+                    ]
+                },
+                chapter4: {
+                    label: "الباب الرابع",
+                    icon: "4️⃣",
+                    timeSeconds: 900,
+                    questions: [
+                        { q: "العالم الذي قدم فرضية الانجراف القاري عام 1912م هو:", options: ["مندليف", "روبرت براون", "ألفريد فيجنر", "لافوازييه"], ans: 2, explanation: "ألفريد فيجنر صاحب فرضية الانجراف القاري." },
+                        { q: "الغلاف الذي يتكون من اندماج القشرة الأرضية والجزء الصلب من الوشاح العلوي هو:", options: ["الأسينوسفير", "الليثوسفير", "اللب الخارجي", "الوشاح السفلي"], ans: 1, explanation: "الليثوسفير هو الغلاف الصخري." },
+                        { q: "نشأة البحر الأحمر مثال على حركة الصفائح التكتونية:", options: ["التقاربية", "التطاحنية", "الانزلاقية", "التباعدية"], ans: 3, explanation: "يتسع البحر الأحمر نتيجة حركة تباعدية." },
+                        { q: "عند تقارب صفيحة محيطية مع صفيحة قارية يحدث:", options: ["غوص المحيطية تحت القارية", "غوص القارية تحت المحيطية", "توقف تيارات الحمل تمامًا", "نشأة قشرة محيطية جديدة"], ans: 0, explanation: "الصفيحة المحيطية أعلى كثافة فتغوص أسفل القارية." },
+                        { q: "من أمثلة الصدوع الطويلة الناتجة عن الحركة التطاحنية للصفائح التكتونية:", options: ["جبال الهيمالايا", "صدع سان أندرياس", "جزر هاواي", "حرة رهط"], ans: 1, explanation: "صدع سان أندرياس مثال على حركة تطاحنية." },
+                        { q: "الكتل الصخرية التي تخترق الغلاف الجوي وتسقط على سطح الأرض تُعرف بـ:", options: ["الحمم البركانية", "الصهارة", "النيازك", "الدبال"], ans: 2, explanation: "النيازك هي ما يصل منها إلى سطح الأرض." },
+                        { q: "عند انتشار الرماد البركاني في بيئة ما يترتب على ذلك:", options: ["زيادة خصوبة التربة فورًا", "تلوث الهواء والماء وتكون أمطار حمضية", "حدوث تسونامي بحري عاتٍ", "انخفاض حرارة الغلاف الجوي"], ans: 1, explanation: "يؤدي الرماد والغازات البركانية للتلوث والأمطار الحمضية." },
+                        { q: "المعدن الذي استخدمه قدماء المصريين في صناعة كحل للعين هو:", options: ["الأوبال", "التلك", "الكبريت", "الجالينا"], ans: 3, explanation: "الجالينا معدن كبريتيد الرصاص المستخدم قديمًا." },
+                        { q: "الصهارة الغنية بالسيليكا والبوتاسيوم والصوديوم تكون عند تصلدها:", options: ["الكوارتز والميكا", "الأوليفين والبيروكسين", "الأباتيت والكالسيت", "الهاليت والهيماتيت"], ans: 0, explanation: "تتكون معادن الفلسيك مثل الكوارتز والميكا." },
+                        { q: "ينشأ معدن الكالسيت في الطبيعة عن طريق:", options: ["التجوية الميكانيكية للرمل", "تبلر محاليل الفوهات المائية الحارة", "ترسيب الدبال النهري", "انصهار الجليد القطبي"], ans: 1, explanation: "يترسب ويتبلور من المحاليل المعدنية الحارة." },
+                        { q: "عند تغير كمية الشوائب في معدن الكوارتز فإن ذلك يؤدي إلى:", options: ["فقدانه نظامه البلوري", "تغير تركيبه الكيميائي", "اختلاف لونه الظاهري", "تحوله إلى سائل لزج"], ans: 2, explanation: "تتنوع ألوان الكوارتز باختلاف الشوائب." },
+                        { q: "عملية نقل الفتات الصخري الناتج عن التجوية بعيدًا عن مكانه الأصلي تُسمى:", options: ["التبلر", "التعدين", "التعرية", "الانجراف"], ans: 2, explanation: "التعرية تشمل نقل الفتات الصخري بعوامل النقل." },
+                        { q: "تُعد تربة دلتا النيل مثالًا على:", options: ["التربة المنقولة النهرية", "التربة المتبقية المحلية", "التربة البركانية الجافة", "التربة الجيرية المصمتة"], ans: 0, explanation: "نقلها نهر النيل وترسبت في الدلتا." },
+                        { q: "عند إعادة تدوير المعادن بدلًا من التعدين الجديد فإن ذلك:", options: ["يسرّع نضوب الوقود الحفري", "يحافظ على استدامة الموارد غير المتجددة", "يوقف عمليات التجوية", "يزيد التوزيع غير العادل"], ans: 1, explanation: "إعادة التدوير تطيل عمر الموارد غير المتجددة." },
+                        { q: "عند عدم تعرض الصخور لأي نوع من التجوية فإن النتيجة هي:", options: ["زيادة سمك التربة الخصبة", "تكوين تربة منقولة سريعة", "تراكم الدبال العضوي فقط", "عدم تكون تربة جديدة"], ans: 3, explanation: "التجوية خطوة أساسية في نشأة التربة." }
+                    ]
+                }
+            }
+        };
+let audioCtx;
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+        function playSound(type) {
+            try {
+                const ctx = getAudioContext(); const now = ctx.currentTime;
+                const notes = type === 'correct' ? [659.25, 880] : type === 'wrong' ? [160, 120] : type === 'win' ? [523.25, 659.25, 783.99, 1046.5] : [620];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = type === 'wrong' ? 'sawtooth' : type === 'tick' ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                    gain.gain.setValueAtTime(0.14, now + i * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.22);
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.22);
+                });
+            } catch (e) {}
+        }
+
+        let currentCategoryKey = "", quizQuestions = [], userMistakes = [], teamName = "";
+        let currentQ = 0, score = 0, correctCount = 0, lastWheelCorrectCount = 0;
+        let totalTimeLeft = 900, timerInterval, isFrozen = false, freezeTimeout;
+        let isDoubleActive = false, used5050 = false, usedFreeze = false, usedDouble = false, isAnswered = false;
+        let preGeneratedImageFile = null, preGeneratedDataUrl = null, wheelAngle = 0, isWheelSpinning = false;
+
+        function applyBranding() {
+            const { name, phone, gameTitle } = GAME_CONFIG.designer;
+            const fullTitle = `${gameTitle} - ${GAME_CONFIG.academicYear}`;
+            document.getElementById("page-title").innerText = `${fullTitle} - ${name}`;
+            document.getElementById("top-designer-label").innerText = name;
+            document.getElementById("main-game-title").innerText = `🏆 ${fullTitle}`;
+            document.getElementById("cert-designer-info").innerHTML = `${name} &nbsp;•&nbsp; <span class="ltr-inline">${phone}</span>`;
+            document.getElementById("footer-designer-info").innerHTML = `مصمم اللعبة: ${name} &nbsp;|&nbsp; <span class="ltr-inline">${phone}</span>`;
+        }
+
+        function buildCategoryGrid() {
+            const grid = document.getElementById("subject-grid");
+            const keys = Object.keys(GAME_CONFIG.categories);
+            if (!keys.length) return;
+            currentCategoryKey = keys[0];
+            grid.innerHTML = "";
+            keys.forEach((key, idx) => {
+                const cat = GAME_CONFIG.categories[key];
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `subject-btn ${idx === 0 ? "active" : ""}`;
+                btn.id = `sub-btn-${key}`;
+                btn.innerHTML = `<span class="sub-icon">${cat.icon || "📚"}</span><span>${cat.label}</span>`;
+                btn.onclick = () => selectCategory(key);
+                grid.appendChild(btn);
+            });
+            selectCategory(currentCategoryKey);
+        }
+
+        function selectCategory(key) {
+            currentCategoryKey = key;
+            const cat = GAME_CONFIG.categories[key];
+            document.querySelectorAll(".subject-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`sub-btn-${key}`).classList.add("active");
+            const wheelRule = GAME_CONFIG.wheel.enabled
+                ? `<li>تظهر عجلة الحظ كل ${GAME_CONFIG.wheel.everyN} إجابات صحيحة.</li>`
+                : "";
+            const mins = Math.round((cat.timeSeconds || 900) / 60);
+            document.getElementById("rules-card").innerHTML = `<strong>📋 نظام التحدي (${cat.label} - ${GAME_CONFIG.academicYear}):</strong><ul style="margin-right:18px;margin-top:3px;"><li>${cat.questions.length} سؤال | المدة: ${mins} دقيقة | شاشة نصيحة ${GAME_CONFIG.intro.durationSeconds} ثوانٍ.</li>${wheelRule}</ul>`;
+        }
+
+        function drawQuizWheel() {
+            const canvas = document.getElementById("quizWheelCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d"), items = GAME_CONFIG.wheel.items;
+            const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 6, arc = (2 * Math.PI) / items.length;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            items.forEach((item, i) => {
+                const start = wheelAngle + i * arc, end = start + arc;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
+                ctx.fillStyle = item.color || "#6366f1"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc / 2);
+                ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 13px Segoe UI, Tahoma";
+                ctx.fillText(item.label, r - 12, 5); ctx.restore();
+            });
+        }
+
+        function openQuizWheel() {
+            drawQuizWheel();
+            document.getElementById("wheel-result-banner").innerText = "اضغط على العجلة لتجربة حظك";
+            document.getElementById("quizWheelCenterBtn").disabled = false;
+            document.getElementById("btn-close-wheel").style.display = "none";
+            document.getElementById("wheel-overlay").style.display = "flex";
+        }
+
+        function spinQuizWheel() {
+            if (isWheelSpinning) return;
+            isWheelSpinning = true;
+            document.getElementById("quizWheelCenterBtn").disabled = true;
+            const items = GAME_CONFIG.wheel.items, duration = 3400, extra = (5 + Math.random() * 4) * 2 * Math.PI;
+            const startAngle = wheelAngle, targetAngle = startAngle + extra, startTime = performance.now();
+            let lastSector = -1;
+            function step(now) {
+                const p = Math.min((now - startTime) / duration, 1);
+                wheelAngle = startAngle + (targetAngle - startAngle) * (1 - Math.pow(1 - p, 3));
+                drawQuizWheel();
+                const arc = (2 * Math.PI) / items.length;
+                const ptr = (1.5 * Math.PI - (wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                const sec = Math.floor(ptr / arc) % items.length;
+                if (sec !== lastSector) { playSound('tick'); lastSector = sec; }
+                if (p < 1) requestAnimationFrame(step);
+                else {
+                    isWheelSpinning = false;
+                    const chosen = items[sec];
+                    document.getElementById("wheel-result-banner").innerText = chosen.isLuck ? chosen.label : `🎉 مبروك! النتيجة: ${chosen.label}`;
+                    document.getElementById("btn-close-wheel").style.display = "block";
+                    playSound('win');
+                    if (!chosen.isLuck) confetti({ particleCount: 70, spread: 65 });
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function closeQuizWheel() {
+            document.getElementById("wheel-overlay").style.display = "none";
+            if (currentQ < quizQuestions.length) loadQuestion(); else finishQuiz(false);
+        }
+
+        function showSubjectIntro(label, onDone) {
+            const overlay = document.getElementById("intro-overlay"), advices = GAME_CONFIG.intro.advices, dur = GAME_CONFIG.intro.durationSeconds || 4;
+            document.getElementById("intro-subject-name").innerText = `${label} — ${GAME_CONFIG.academicYear}`;
+            document.getElementById("intro-advice-text").innerText = advices[Math.floor(Math.random() * advices.length)];
+            overlay.style.display = "flex";
+            let left = dur;
+            document.getElementById("intro-countdown").innerText = `تبدأ الأسئلة خلال ${left} ثوانٍ...`;
+            const iv = setInterval(() => { left--; if (left > 0) document.getElementById("intro-countdown").innerText = `تبدأ الأسئلة خلال ${left} ثوانٍ...`; }, 1000);
+            setTimeout(() => { clearInterval(iv); overlay.style.display = "none"; onDone(); }, dur * 1000);
+        }
+
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            return a;
+        }
+
+        function prepareRandomizedQuestions(baseList) {
+            return shuffleArray(baseList).map(item => {
+                const opts = shuffleArray(item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans })));
+                return { q: item.q, options: opts.map(o => o.text), ans: opts.findIndex(o => o.isCorrect), explanation: item.explanation };
+            });
+        }
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`btn-theme-${theme}`).classList.add("active");
+        }
+
+        function formatTime(sec) { return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`; }
+
+        function startQuiz() {
+            const nameInput = document.getElementById("team-name-input").value.trim();
+            if (!nameInput) { alert("من فضلك اكتب اسم الفريق أو اسم الطالب أولاً!"); return; }
+            const cat = GAME_CONFIG.categories[currentCategoryKey];
+            teamName = nameInput;
+            quizQuestions = prepareRandomizedQuestions(cat.questions);
+            userMistakes = []; currentQ = 0; score = 0; correctCount = 0; lastWheelCorrectCount = 0;
+            totalTimeLeft = cat.timeSeconds || 900;
+            isFrozen = isDoubleActive = used5050 = usedFreeze = usedDouble = false;
+            ["btn-5050", "btn-freeze", "btn-double"].forEach(id => document.getElementById(id).disabled = false);
+            document.getElementById("btn-double").classList.remove("active-double");
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("end-screen").style.display = "none";
+            document.getElementById("quiz-screen").classList.remove("hidden");
+            document.getElementById("display-team-name").innerText = teamName;
+            document.getElementById("timer-display").classList.remove("danger", "frozen");
+            showSubjectIntro(cat.label, () => { startGlobalTimer(); loadQuestion(); });
+        }
+
+        function startGlobalTimer() {
+            clearInterval(timerInterval);
+            const el = document.getElementById("timer-display");
+            el.innerText = `⏱️ ${formatTime(totalTimeLeft)}`;
+            timerInterval = setInterval(() => {
+                if (isFrozen) return;
+                totalTimeLeft--;
+                el.innerText = `⏱️ ${formatTime(totalTimeLeft)}`;
+                if (totalTimeLeft <= 60) el.classList.add("danger");
+                if (totalTimeLeft <= 0) { clearInterval(timerInterval); finishQuiz(true); }
+            }, 1000);
+        }
+
+        function use5050() {
+            if (used5050 || isAnswered) return; used5050 = true; document.getElementById("btn-5050").disabled = true;
+            const wrong = shuffleArray([0, 1, 2, 3].filter(i => i !== quizQuestions[currentQ].ans)).slice(0, 2);
+            document.querySelectorAll(".option-btn").forEach((b, i) => { if (wrong.includes(i)) b.classList.add("hidden-opt"); });
+        }
+
+        function useFreeze() {
+            if (usedFreeze) return; usedFreeze = true; isFrozen = true; document.getElementById("btn-freeze").disabled = true;
+            const el = document.getElementById("timer-display"); el.classList.add("frozen"); el.innerText = "❄️ مجمد";
+            clearTimeout(freezeTimeout);
+            freezeTimeout = setTimeout(() => { isFrozen = false; el.classList.remove("frozen"); el.innerText = `⏱️ ${formatTime(totalTimeLeft)}`; }, 60000);
+        }
+
+        function useDouble() {
+            if (usedDouble || isAnswered) return; usedDouble = true; isDoubleActive = true;
+            document.getElementById("btn-double").disabled = true; document.getElementById("btn-double").classList.add("active-double");
+        }
+
+        function loadQuestion() {
+            isAnswered = isDoubleActive = false; document.getElementById("btn-double").classList.remove("active-double");
+            const letters = ["أ", "ب", "ج", "د"], qObj = quizQuestions[currentQ];
+            document.getElementById("q-counter").innerText = `${currentQ + 1}/${quizQuestions.length}`;
+            document.getElementById("score-val").innerText = score;
+            document.getElementById("progress-fill").style.width = `${(currentQ / quizQuestions.length) * 100}%`;
+            document.getElementById("question-text").innerHTML = `${currentQ + 1}. ${qObj.q}`;
+            document.getElementById("feedback-banner").style.display = "none"; document.getElementById("btn-next").style.display = "none";
+            const container = document.getElementById("options-container"); container.innerHTML = "";
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement("button"); btn.className = "option-btn";
+                btn.innerHTML = `<span class="option-letter">${letters[idx]}</span> <span>${opt}</span>`;
+                btn.onclick = () => handleAnswer(idx, btn); container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIdx, selectedBtn) {
+            if (isAnswered) return; isAnswered = true;
+            const letters = ["أ", "ب", "ج", "د"], qObj = quizQuestions[currentQ];
+            document.querySelectorAll(".option-btn").forEach(b => b.disabled = true);
+            const fb = document.getElementById("feedback-banner"); fb.style.display = "block";
+            if (selectedIdx === qObj.ans) {
+                selectedBtn.classList.add("correct"); score += isDoubleActive ? 20 : 10; correctCount++; playSound('correct');
+                fb.style.background = "rgba(16,185,129,0.15)"; fb.style.color = "#10b981";
+                fb.innerText = isDoubleActive ? "⚡ ضربة معلم ناجحة! +20 نقطة" : "✅ إجابة صحيحة! +10 نقاط";
+            } else {
+                selectedBtn.classList.add("wrong"); document.querySelectorAll(".option-btn")[qObj.ans].classList.add("correct"); playSound('wrong');
+                userMistakes.push({ qNumber: currentQ + 1, questionHtml: qObj.q, userAnswerHtml: qObj.options[selectedIdx], correctAnswerHtml: qObj.options[qObj.ans], explanationHtml: qObj.explanation });
+                if (isDoubleActive) score = Math.max(0, score - 5);
+                fb.style.background = "rgba(239,68,68,0.15)"; fb.style.color = "#f87171"; fb.innerText = `❌ إجابة غير صحيحة! الصواب (${letters[qObj.ans]})`;
+            }
+            document.getElementById("score-val").innerText = score; document.getElementById("btn-next").style.display = "block";
+        }
+
+        function shouldShowWheel() {
+            const w = GAME_CONFIG.wheel;
+            if (!w.enabled || !w.everyN || !w.items.length) return false;
+            if (correctCount > 0 && correctCount % w.everyN === 0 && correctCount !== lastWheelCorrectCount) {
+                lastWheelCorrectCount = correctCount;
+                return true;
+            }
+            return false;
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < quizQuestions.length && shouldShowWheel()) openQuizWheel();
+            else if (currentQ < quizQuestions.length) loadQuestion();
+            else finishQuiz(false);
+        }
+
+        function renderMistakesReview() {
+            const box = document.getElementById("mistakes-review-box");
+            if (!userMistakes.length) { box.innerHTML = `<div class="mistakes-header all-correct">🌟 ممتاز! جميع إجاباتك صحيحة!</div>`; return; }
+            let html = `<div class="mistakes-header">📋 مراجعة الأخطاء (${userMistakes.length}):</div><div class="mistakes-list">`;
+            userMistakes.forEach(m => { html += `<div class="mistake-card"><div class="mistake-q">س${m.qNumber}: ${m.questionHtml}</div><div class="mistake-user">❌ إجابتك: ${m.userAnswerHtml}</div><div class="mistake-correct">✅ الصواب: ${m.correctAnswerHtml}</div><div class="mistake-steps">💡 ${m.explanationHtml}</div></div>`; });
+            box.innerHTML = html + `</div>`;
+        }
+
+        function finishQuiz(isTimeOut) {
+            clearInterval(timerInterval); clearTimeout(freezeTimeout); playSound('win');
+            const cat = GAME_CONFIG.categories[currentCategoryKey], timeBonus = isTimeOut ? 0 : Math.floor(totalTimeLeft / 30);
+            score += timeBonus;
+            document.getElementById("quiz-screen").classList.add("hidden"); document.getElementById("end-screen").style.display = "block";
+            document.getElementById("cert-game-title").innerText = `🏆 ${GAME_CONFIG.designer.gameTitle} - ${cat.label}`;
+            document.getElementById("cert-sub-title").innerText = `شهادة نتيجة اختبار - ${GAME_CONFIG.academicYear}`;
+            document.getElementById("cert-team-name").innerText = teamName;
+            document.getElementById("final-score-val").innerText = `${score} نقطة`;
+            document.getElementById("stats-summary").innerText = `صحيحة: ${correctCount}/${quizQuestions.length} | بونص الوقت: +${timeBonus}`;
+            renderMistakesReview();
+            if (correctCount / quizQuestions.length >= 0.5) confetti({ particleCount: 90, spread: 75 });
+            setTimeout(prepareCardImageInBackground, 400);
+        }
+
+        function backToHome() { clearInterval(timerInterval); clearTimeout(freezeTimeout); document.getElementById("end-screen").style.display = "none"; document.getElementById("quiz-screen").classList.add("hidden"); document.getElementById("start-screen").classList.remove("hidden"); document.getElementById("share-hint").innerText = ""; }
+
+        async function prepareCardImageInBackground() {
+            try {
+                const canvas = await html2canvas(document.getElementById("export-card"), { scale: 2.5, useCORS: true, backgroundColor: "#0f172a" });
+                preGeneratedDataUrl = canvas.toDataURL("image/png");
+                canvas.toBlob(blob => { if (blob) preGeneratedImageFile = new File([blob], `نتيجة_${teamName}.png`, { type: "image/png" }); }, "image/png");
+            } catch (e) {}
+        }
+
+        async function handleSmartShare() {
+            if (!preGeneratedImageFile || !preGeneratedDataUrl) await prepareCardImageInBackground();
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.share && preGeneratedImageFile) {
+                try { await navigator.share({ files: [preGeneratedImageFile], title: "نتيجة التحدي" }); return; } catch (e) {}
+            }
+            downloadResultImage(); document.getElementById("share-hint").innerText = "✅ تم حفظ بطاقة النتيجة كصورة.";
+        }
+
+        function downloadResultImage() { if (!preGeneratedDataUrl) return; const a = document.createElement("a"); a.download = `نتيجة_${teamName}.png`; a.href = preGeneratedDataUrl; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+
+        window.onload = () => {
+            applyBranding(); buildCategoryGrid(); setTheme('dark'); drawQuizWheel();
+            document.body.addEventListener('click', () => getAudioContext(), { once: true });
+        };
+    </script>
+</body>
+</html>
